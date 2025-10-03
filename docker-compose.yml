@@ -1,0 +1,45 @@
+services:
+  mybatis-db:
+    image: mysql
+    container_name: mybatis-container-db
+    ports:
+      - "3307:3306"
+    networks:
+      - mybatis-net
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: root
+      MYSQL_DATABASE: mybatis_crud_db
+    volumes:
+      - mybatis-vol:/var/lib/mysql
+
+
+  mybatis-app:
+    build:
+      context: .
+    image: mybatis-app-img
+    container_name: mysbatis-container-app
+    ports:
+      - "8089:8089"
+    depends_on:
+      - mybatis-db
+    networks:
+      - mybatis-net
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mybatis-db:3306/mybatis_crud_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8090/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+networks:
+  mybatis-net:
+    driver: bridge
+
+
+volumes:
+  mybatis-vol:
